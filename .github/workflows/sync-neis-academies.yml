@@ -1,0 +1,38 @@
+name: NEIS 학원정보 동기화
+
+on:
+  schedule:
+    - cron: '0 18 * * 0'   # 매주 월요일 새벽 3시(한국시간)
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: '시도교육청코드 (쉼표 구분, 비우면 전국). 예: B10,J10'
+        required: false
+        default: ''
+      dry_run:
+        description: 'DB에 쓰지 않고 받아오기만 (1=예)'
+        required: false
+        default: '0'
+
+concurrency:
+  group: sync-neis-academies
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 동기화 실행
+        run: node scripts/sync-neis-academies.mjs
+        env:
+          NEIS_SECRET_KEY: ${{ secrets.NEIS_SECRET_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://cjhdlolriejkqfuutsjp.supabase.co' }}
+          REGIONS: ${{ github.event.inputs.regions }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
