@@ -1,0 +1,91 @@
+import { notFound } from 'next/navigation';
+import { supabase, type Academy } from '@/lib/supabase';
+import { SourceNotice } from '@/app/source';
+
+export const revalidate = 3600;
+
+type Params = Promise<{ id: string }>;
+
+export default async function AcademyDetail({ params }: { params: Params }) {
+  const { id } = await params;
+  const academyId = decodeURIComponent(id);
+  const { data } = await supabase
+    .from('academies')
+    .select('academy_id,aca_nm,admst_zone_nm,aca_insti_sc_nm,fa_rdnma,fa_rdnda,fa_telno,tofor_smtot,reg_ymd,estbl_ymd,reg_sttus_nm,synced_at,brhs_aca_yn')
+    .eq('academy_id', academyId)
+    .maybeSingle();
+  if (!data) notFound();
+  const a = data as unknown as Academy;
+
+  const { data: courses } = await supabase
+    .from('academy_courses')
+    .select('le_crse_nm,realm_sc_nm,le_ord_nm,tuition_raw,tuition_min_won,thcc_othbc_yn')
+    .eq('academy_id', academyId)
+    .limit(100);
+
+  const tel = a.fa_telno ? `tel:${a.fa_telno.replace(/-/g, '')}` : null;
+  const shortest = (courses ?? []).find(c => c.tuition_min_won != null);
+
+  return (
+    <div className="wrap">
+      <div className="detail-layout" style={{ paddingBottom: 80 }}>
+        <div>
+          <p className="muted" style={{ marginTop: 'var(--space-6)' }}>{a.admst_zone_nm} · {a.aca_insti_sc_nm ?? '학원'}</p>
+          <h1 className="h2" style={{ marginBottom: 'var(--space-3)' }}>{a.aca_nm}</h1>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <span className={a.reg_sttus_nm === '개원' ? 'badge badge-open' : 'badge badge-closed'}>{a.reg_sttus_nm ?? '상태 미확인'}</span>
+            {shortest?.tuition_min_won ? <span className="badge badge-tuition">인당 {Math.round(shortest.tuition_min_won / 10000 * 10) / 10}만원~</span> : null}
+          </div>
+
+          <h2 className="h3">학원 정보</h2>
+          <dl className="info">
+            <dt>주소</dt><dd>{a.fa_rdnma ?? '–'} {a.fa_rdnda ?? ''}</dd>
+            {a.fa_telno && (<><dt>전화</dt><dd>{a.fa_telno}</dd></>)}
+            {a.tofor_smtot ? (<><dt>정원</dt><dd>{a.tofor_smtot}명</dd></>) : null}
+            {a.reg_ymd ? (<><dt>등록일</dt><dd>{a.reg_ymd}</dd></>) : null}
+            {a.brhs_aca_yn ? (<><dt>기숙사</dt><dd>있음</dd></>) : null}
+          </dl>
+
+          <h2 className="h3">수업·수강료</h2>
+          {(courses ?? []).length === 0 ? (
+            <p className="muted">등록된 교습과정이 없어요.</p>
+          ) : (
+            <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 'var(--space-2)' }}>
+              {(courses ?? []).map((c, i) => (
+                <li key={i} className="card" style={{ padding: 'var(--space-3) var(--space-4)' }}>
+                  <div style={{ fontWeight: 600 }}>{c.le_crse_nm ?? c.realm_sc_nm}</div>
+                  <div className="muted">{c.realm_sc_nm}{c.le_ord_nm ? ` · ${c.le_ord_nm}` : ''}</div>
+                  <div style={{ marginTop: 'var(--space-1)' }}>
+                    {c.thcc_othbc_yn === false || (c.thcc_othbc_yn == null && c.tuition_raw == null)
+                      ? <span className="badge badge-closed">수강료 비공개</span>
+                      : c.tuition_raw ? <span className="muted">{c.tuition_raw}</span> : <span className="muted">수강료 정보 없음</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <h2 className="h3">위치</h2>
+          <div className="map-box" style={{ minHeight: 200 }}>지도는 카카오맵 연결 후 표시됩니다.</div>
+
+          <SourceNotice updatedAt={a.synced_at} />
+        </div>
+
+        <aside className="side-panel" aria-label="학원 바로가기">
+          <div style={{ fontWeight: 700, fontSize: 20, marginBottom: 'var(--space-3)' }}>{a.aca_nm}</div>
+          <div className="muted" style={{ marginBottom: 'var(--space-4)' }}>{a.fa_rdnma ?? '위치 미확인'}</div>
+          <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
+            {tel ? <a className="btn btn-primary" href={tel}>전화하기</a> : <button className="btn btn-primary" disabled>전화번호 없음</button>}
+            <button className="btn btn-line" type="button" disabled title="준비 중">길찾기 (준비 중)</button>
+            <button className="btn btn-secondary" type="button" disabled title="준비 중">비교에 담기 (준비 중)</button>
+          </div>
+        </aside>
+      </div>
+
+      <div className="fixed-bar">
+        {tel ? <a className="btn btn-primary" href={tel}>전화하기</a> : <button className="btn btn-primary" disabled>전화번호 없음</button>}
+        <button className="btn btn-secondary" type="button" disabled>비교에 담기</button>
+      </div>
+    </div>
+  );
+}
