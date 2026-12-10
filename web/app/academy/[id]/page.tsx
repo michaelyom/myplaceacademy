@@ -8,6 +8,28 @@ export const revalidate = 3600;
 
 type Params = Promise<{ id: string }>;
 
+// "기타 초급반:140000, 기타 중급반:160000" → 과정별 줄 (14만원 형식)
+function TuitionLines({ raw }: { raw: string }) {
+  const items = raw.split(',').map(x => x.trim()).filter(Boolean).map(x => {
+    const i = x.lastIndexOf(':');
+    const name = i > 0 ? x.slice(0, i).trim() : x;
+    const won = i > 0 ? Number(x.slice(i + 1).replace(/[^\d]/g, '')) : NaN;
+    return { name, won };
+  });
+  return (
+    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 2 }}>
+      {items.map((it, k) => (
+        <li key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', fontSize: 14 }}>
+          <span>{it.name}</span>
+          <span style={{ fontVariantNumeric: 'tabular-nums', color: 'var(--primary-dark)', fontWeight: 600 }}>
+            {Number.isFinite(it.won) && it.won > 0 ? `${Math.round((it.won / 10000) * 10) / 10}만원` : '–'}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function AcademyDetail({ params }: { params: Params }) {
   const { id } = await params;
   const academyId = decodeURIComponent(id);
@@ -76,7 +98,7 @@ export default async function AcademyDetail({ params }: { params: Params }) {
                   <div style={{ marginTop: 'var(--space-1)' }}>
                     {c.thcc_othbc_yn === false || (c.thcc_othbc_yn == null && c.tuition_raw == null)
                       ? <span className="badge badge-closed">수강료 비공개</span>
-                      : c.tuition_raw ? <span className="muted">{c.tuition_raw}</span> : <span className="muted">수강료 정보 없음</span>}
+                      : c.tuition_raw ? <TuitionLines raw={c.tuition_raw} /> : <span className="muted">수강료 정보 없음</span>}
                   </div>
                 </li>
               ))}

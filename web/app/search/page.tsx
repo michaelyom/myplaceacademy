@@ -18,7 +18,7 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
     p_name: sp.q || null,
     p_limit: 60,
   });
-  const list = (data ?? []) as (Academy & { lat: number | null; lng: number | null })[];
+  const list = (data ?? []) as (Academy & { lat: number | null; lng: number | null; min_tuition_won: number | null })[];
   const points: MapPoint[] = list
     .filter(a => a.lat != null && a.lng != null)
     .map(a => ({ id: a.academy_id, name: a.aca_nm, lat: a.lat as number, lng: a.lng as number, href: `/academy/${encodeURIComponent(a.academy_id)}` }));
@@ -38,7 +38,10 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
               <Link key={a.academy_id} href={`/academy/${encodeURIComponent(a.academy_id)}`} className="card">
                 <div style={{ fontWeight: 600 }}>{a.aca_nm}</div>
                 <div className="muted" style={{ marginTop: 'var(--space-1)' }}>{a.fa_rdnma ?? '위치 미확인'}</div>
-                {a.tofor_smtot ? <div className="muted">정원 {a.tofor_smtot}명</div> : null}
+                <div style={{ marginTop: 'var(--space-2)', display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+                  {a.min_tuition_won ? <span className="badge badge-tuition">인당 {Math.round((a.min_tuition_won / 10000) * 10) / 10}만원~</span> : null}
+                  {a.tofor_smtot ? <span className="badge badge-closed">정원 {a.tofor_smtot}명</span> : null}
+                </div>
               </Link>
             ))}
           </div>
