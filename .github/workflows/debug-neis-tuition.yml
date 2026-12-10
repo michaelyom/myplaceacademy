@@ -1,0 +1,21 @@
+name: 임시 진단 - 수강료 원본
+
+on:
+  workflow_dispatch:
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 파주 수강료 원본 기록
+        run: node scripts/debug-neis-tuition.mjs
+        env:
+          NEIS_SECRET_KEY: ${{ secrets.NEIS_SECRET_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://cjhdlolriejkqfuutsjp.supabase.co' }}
