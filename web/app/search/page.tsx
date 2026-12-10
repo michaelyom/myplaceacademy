@@ -7,6 +7,9 @@ import { SearchBox } from '@/components/SearchBox';
 export const revalidate = 3600;
 export const metadata = { title: '학원 검색' };
 
+// 종류 칩: 누르면 그 단어로 학원명·과정명을 검색합니다.
+const quickKeywords = ['실용음악', '보컬', '기타', '드럼'];
+
 type SP = Promise<{ q?: string; realm?: string }>;
 
 export default async function Search({ searchParams }: { searchParams: SP }) {
@@ -27,6 +30,18 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
     <div className="wrap">
       <h1 className="h1">학원 검색</h1>
       <SearchBox defaultQ={sp.q ?? ''} realm={sp.realm} placeholder="학원명으로 검색" label="학원명 검색" />
+      <div className="chips" role="group" aria-label="자주 찾는 학원 종류" style={{ marginTop: 'var(--space-3)' }}>
+        {quickKeywords.map(k => (
+          <Link
+            key={k}
+            href={`/search?q=${encodeURIComponent(k)}`}
+            className="chip"
+            aria-pressed={sp.q === k}
+          >
+            {k}
+          </Link>
+        ))}
+      </div>
       <p className="muted" style={{ margin: 'var(--space-4) 0' }}>
         파주시 운영 중 학원 {list.length}곳{list.length === 60 ? ' (처음 60곳)' : ''}
       </p>
