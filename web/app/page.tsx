@@ -4,14 +4,12 @@ import { SourceNotice } from '@/app/source';
 
 export const revalidate = 3600;
 
-// 분야 이름은 NEIS 교습계열(realm_sc_nm) 값과 같아야 합니다.
+// 홈의 분야 칩: 검색 화면의 종류 칩과 같은 키워드로 검색합니다.
 const categories = [
-  { label: '입시·보습', q: '입시.검정 및 보습' },
-  { label: '외국어', q: '국제화' },
-  { label: '예능(음악·미술)', q: '예능(대)' },
-  { label: '컴퓨터·정보', q: '정보' },
-  { label: '직업기술', q: '직업기술' },
-  { label: '취미·기타', q: '기타(대)' },
+  { label: '실용음악', q: '실용음악' },
+  { label: '보컬', q: '보컬' },
+  { label: '기타', q: '기타' },
+  { label: '드럼', q: '드럼' },
   { label: '전체', q: '' },
 ];
 
@@ -41,7 +39,7 @@ export default async function Home() {
       <h2 className="h3">분야로 찾기</h2>
       <div className="chips" role="list">
         {categories.map(c => (
-          <Link key={c.label} className="chip" role="listitem" href={`/search?realm=${encodeURIComponent(c.q)}`}>{c.label}</Link>
+          <Link key={c.label} className="chip" role="listitem" href={c.q ? `/search?q=${encodeURIComponent(c.q)}` : '/search'}>{c.label}</Link>
         ))}
       </div>
 
