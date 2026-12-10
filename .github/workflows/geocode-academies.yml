@@ -1,0 +1,43 @@
+name: 학원 좌표 변환
+
+on:
+  schedule:
+    - cron: '0 19 * * 0'   # 매주 월요일 새벽 4시(한국시간), NEIS 동기화 1시간 뒤
+  push:
+    branches: [main]
+    paths:
+      - scripts/geocode-academies.mjs
+      - .github/workflows/geocode-academies.yml
+  workflow_dispatch:
+    inputs:
+      zones:
+        description: '시군구명 (쉼표 구분). 예: 파주시,고양시'
+        required: false
+        default: '파주시'
+      retry_failed:
+        description: '실패했던 학원도 다시 시도 (1=예)'
+        required: false
+        default: '0'
+
+concurrency:
+  group: geocode-academies
+  cancel-in-progress: false
+
+jobs:
+  geocode:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 좌표 변환 실행
+        run: node scripts/geocode-academies.mjs
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY || secrets.KAKAO_REST_KEY || secrets.KAKAO_API_KEY || secrets.KAKAO_REST_API }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://cjhdlolriejkqfuutsjp.supabase.co' }}
+          ZONES: ${{ github.event.inputs.zones || '파주시' }}
+          RETRY_FAILED: ${{ github.event.inputs.retry_failed || '0' }}
