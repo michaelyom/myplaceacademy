@@ -10,31 +10,17 @@ type SP = Promise<{ q?: string; realm?: string }>;
 
 export default async function Search({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  let query = supabase
-    .from('academies')
-    .select('academy_id,aca_nm,admst_zone_nm,fa_rdnma,tofor_smtot,reg_ymd,reg_sttus_nm,synced_at')
-    .eq('admst_zone_nm', '파주시')
-    .eq('is_listed', true)
-    .eq('reg_sttus_nm', '개원')
-    .order('aca_nm')
-    .limit(60);
-  if (sp.q) query = query.ilike('aca_nm', `%${sp.q}%`);
-  if (sp.realm) {
-    const { data: ids } = await supabase.from('academy_courses').select('academy_id').eq('realm_sc_nm', sp.realm).limit(5000);
-    const unique = [...new Set((ids ?? []).map(r => r.academy_id as string))];
-    query = query.in('academy_id', unique.length ? unique : ['none']);
-  }
-  const { data } = await query;
-  const list = (data ?? []) as Academy[];
-
-  const ids = list.map(a => a.academy_id);
-  const { data: locs } = ids.length
-    ? await supabase.from('academy_locations').select('academy_id,lat,lng').eq('status', 'ok').in('academy_id', ids)
-    : { data: [] as { academy_id: string; lat: number; lng: number }[] };
-  const points: MapPoint[] = (locs ?? []).map(l => {
-    const a = list.find(x => x.academy_id === l.academy_id);
-    return { id: l.academy_id, name: a?.aca_nm ?? '학원', lat: l.lat, lng: l.lng, href: `/academy/${encodeURIComponent(l.academy_id)}` };
+  // 검색 함수 한 번으로 조건, 좌표, 최저 수강료를 함께 받습니다.
+  const { data } = await supabase.rpc('search_academies', {
+    p_zone: '파주시',
+    p_realm: sp.realm || null,
+    p_name: sp.q || null,
+    p_limit: 60,
   });
+  const list = (data ?? []) as (Academy & { lat: number | null; lng: number | null })[];
+  const points: MapPoint[] = list
+    .filter(a => a.lat != null && a.lng != null)
+    .map(a => ({ id: a.academy_id, name: a.aca_nm, lat: a.lat as number, lng: a.lng as number, href: `/academy/${encodeURIComponent(a.academy_id)}` }));
 
   return (
     <div className="wrap">
