@@ -7,6 +7,7 @@ export const revalidate = 3600;
 // 홈의 분야 칩: 검색 화면의 종류 칩과 같은 키워드로 검색합니다.
 const categories = [
   { label: '실용음악', q: '실용음악' },
+  { label: '피아노', q: '피아노' },
   { label: '보컬', q: '보컬' },
   { label: '기타', q: '기타' },
   { label: '드럼', q: '드럼' },

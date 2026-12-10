@@ -8,7 +8,7 @@ export const revalidate = 3600;
 export const metadata = { title: '학원 검색' };
 
 // 종류 칩: 누르면 그 단어로 학원명·과정명을 검색합니다.
-const quickKeywords = ['실용음악', '보컬', '기타', '드럼'];
+const quickKeywords = ['실용음악', '피아노', '보컬', '기타', '드럼'];
 
 type SP = Promise<{ q?: string; realm?: string }>;
 
