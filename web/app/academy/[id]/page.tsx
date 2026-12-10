@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { supabase, type Academy } from '@/lib/supabase';
 import { SourceNotice } from '@/app/source';
 import { KakaoMap, type MapPoint } from '@/components/KakaoMap';
+import { SavedActions } from '@/components/SavedActions';
 
 export const revalidate = 3600;
 
@@ -33,6 +34,13 @@ export default async function AcademyDetail({ params }: { params: Params }) {
     ? [{ id: academyId, name: a.aca_nm, lat: loc.lat, lng: loc.lng }]
     : [];
 
+  const target = {
+    id: academyId,
+    name: a.aca_nm,
+    address: a.fa_rdnma,
+    lat: points[0]?.lat ?? null,
+    lng: points[0]?.lng ?? null,
+  };
   const tel = a.fa_telno ? `tel:${a.fa_telno.replace(/-/g, '')}` : null;
   const shortest = (courses ?? []).find(c => c.tuition_min_won != null);
 
@@ -88,15 +96,14 @@ export default async function AcademyDetail({ params }: { params: Params }) {
           <div className="muted" style={{ marginBottom: 'var(--space-4)' }}>{a.fa_rdnma ?? '위치 미확인'}</div>
           <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
             {tel ? <a className="btn btn-primary" href={tel}>전화하기</a> : <button className="btn btn-primary" disabled>전화번호 없음</button>}
-            <button className="btn btn-line" type="button" disabled title="준비 중">길찾기 (준비 중)</button>
-            <button className="btn btn-secondary" type="button" disabled title="준비 중">비교에 담기 (준비 중)</button>
+            <SavedActions target={target} />
           </div>
         </aside>
       </div>
 
       <div className="fixed-bar">
         {tel ? <a className="btn btn-primary" href={tel}>전화하기</a> : <button className="btn btn-primary" disabled>전화번호 없음</button>}
-        <button className="btn btn-secondary" type="button" disabled>비교에 담기</button>
+        <SavedActions target={target} layout="bar" />
       </div>
     </div>
   );
