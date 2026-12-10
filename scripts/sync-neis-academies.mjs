@@ -37,7 +37,8 @@ const int = v => {
   const s = clean(v);
   if (s === null) return null;
   const n = Number(String(s).replace(/,/g, ''));
-  return Number.isFinite(n) ? Math.trunc(n) : null;
+  // 9999999999 같은 '값 없음' 표시나 비정상적으로 큰 값은 비워 둠
+  return Number.isFinite(n) && Math.abs(n) <= 2147483647 ? Math.trunc(n) : null;
 };
 const yn = v => {
   const s = clean(v);
@@ -53,7 +54,7 @@ function parseTuition(raw) {
   const items = [];
   for (const m of raw.matchAll(/([^:,]+?)\s*:\s*([\d,]+)\s*(?=,\s*[^\d,]|$)/g)) {
     const won = Number(m[2].replace(/,/g, ''));
-    if (Number.isFinite(won) && won > 0) items.push({ subject: m[1].trim(), won });
+    if (Number.isFinite(won) && won > 0 && won <= 2147483647) items.push({ subject: m[1].trim(), won });
   }
   return items.length ? items : null;
 }
