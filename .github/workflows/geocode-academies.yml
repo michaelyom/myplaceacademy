@@ -36,7 +36,7 @@ jobs:
       - name: 좌표 변환 실행
         run: node scripts/geocode-academies.mjs
         env:
-          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY || secrets.KAKAO_REST_KEY || secrets.KAKAO_API_KEY || secrets.KAKAO_REST_API }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://cjhdlolriejkqfuutsjp.supabase.co' }}
           ZONES: ${{ github.event.inputs.zones || '파주시' }}
