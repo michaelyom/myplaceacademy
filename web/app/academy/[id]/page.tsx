@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { supabase, type Academy } from '@/lib/supabase';
 import { SourceNotice } from '@/app/source';
+import { KakaoMap, type MapPoint } from '@/components/KakaoMap';
 
 export const revalidate = 3600;
 
@@ -22,6 +23,15 @@ export default async function AcademyDetail({ params }: { params: Params }) {
     .select('le_crse_nm,realm_sc_nm,le_ord_nm,tuition_raw,tuition_min_won,thcc_othbc_yn')
     .eq('academy_id', academyId)
     .limit(100);
+
+  const { data: loc } = await supabase
+    .from('academy_locations')
+    .select('lat,lng,status')
+    .eq('academy_id', academyId)
+    .maybeSingle();
+  const points: MapPoint[] = loc && loc.status === 'ok' && loc.lat != null && loc.lng != null
+    ? [{ id: academyId, name: a.aca_nm, lat: loc.lat, lng: loc.lng }]
+    : [];
 
   const tel = a.fa_telno ? `tel:${a.fa_telno.replace(/-/g, '')}` : null;
   const shortest = (courses ?? []).find(c => c.tuition_min_won != null);
@@ -66,7 +76,9 @@ export default async function AcademyDetail({ params }: { params: Params }) {
           )}
 
           <h2 className="h3">위치</h2>
-          <div className="map-box" style={{ minHeight: 200 }}>지도는 카카오맵 연결 후 표시됩니다.</div>
+          {points.length > 0
+            ? <KakaoMap points={points} height={260} single />
+            : <div className="map-box" style={{ minHeight: 160 }}>위치를 확인하지 못해 지도에 표시하지 않았어요.</div>}
 
           <SourceNotice updatedAt={a.synced_at} />
         </div>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabase, type Academy } from '@/lib/supabase';
 import { SourceNotice } from '@/app/source';
+import { KakaoMap, type MapPoint } from '@/components/KakaoMap';
 
 export const revalidate = 3600;
 export const metadata = { title: '학원 검색' };
@@ -25,6 +26,15 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
   }
   const { data } = await query;
   const list = (data ?? []) as Academy[];
+
+  const ids = list.map(a => a.academy_id);
+  const { data: locs } = ids.length
+    ? await supabase.from('academy_locations').select('academy_id,lat,lng').eq('status', 'ok').in('academy_id', ids)
+    : { data: [] as { academy_id: string; lat: number; lng: number }[] };
+  const points: MapPoint[] = (locs ?? []).map(l => {
+    const a = list.find(x => x.academy_id === l.academy_id);
+    return { id: l.academy_id, name: a?.aca_nm ?? '학원', lat: l.lat, lng: l.lng, href: `/academy/${encodeURIComponent(l.academy_id)}` };
+  });
 
   return (
     <div className="wrap">
@@ -52,8 +62,9 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
           {list.length === 0 && <p className="muted">조건에 맞는 학원이 없어요.</p>}
           <SourceNotice updatedAt={list[0]?.synced_at ?? null} />
         </div>
-        <div className="map-box" aria-label="지도 (준비 중)">
-          지도는 카카오맵 연결 후 표시됩니다.
+        <div>
+          <KakaoMap points={points} height={640} />
+          <p className="muted" style={{ marginTop: 'var(--space-2)' }}>좌표가 있는 {points.length}곳을 표시해요.</p>
         </div>
       </div>
     </div>
