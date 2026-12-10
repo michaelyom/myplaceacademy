@@ -143,3 +143,9 @@ main.with-bottomnav { padding-bottom: 80px; }
 dl.info { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-2) var(--space-3); margin: 0; }
 dl.info dt { color: var(--text-secondary); font-size: 14px; }
 dl.info dd { margin: 0; }
+
+/* 검색 중 표시 */
+.search-loading { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-8) 0; color: var(--text-secondary); }
+.spinner { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--accent-light); border-top-color: var(--primary); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

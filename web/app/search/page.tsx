@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { supabase, type Academy } from '@/lib/supabase';
 import { SourceNotice } from '@/app/source';
 import { KakaoMap, type MapPoint } from '@/components/KakaoMap';
+import { SearchBox } from '@/components/SearchBox';
 
 export const revalidate = 3600;
 export const metadata = { title: '학원 검색' };
@@ -25,11 +26,7 @@ export default async function Search({ searchParams }: { searchParams: SP }) {
   return (
     <div className="wrap">
       <h1 className="h1">학원 검색</h1>
-      <form className="search-box" role="search" action="/search">
-        <input name="q" defaultValue={sp.q ?? ''} placeholder="학원명으로 검색" aria-label="학원명 검색" />
-        {sp.realm && <input type="hidden" name="realm" value={sp.realm} />}
-        <button className="btn btn-primary" type="submit" style={{ minHeight: 36, padding: '0 var(--space-4)' }}>검색</button>
-      </form>
+      <SearchBox defaultQ={sp.q ?? ''} realm={sp.realm} placeholder="학원명으로 검색" label="학원명 검색" />
       <p className="muted" style={{ margin: 'var(--space-4) 0' }}>
         파주시 운영 중 학원 {list.length}곳{list.length === 60 ? ' (처음 60곳)' : ''}
       </p>
